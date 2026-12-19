@@ -255,7 +255,7 @@
             "type": "line",
             "x": "date",
             "y": "job_openings_thousands",
-            "stroke": "#1d4ed8",
+            "stroke": "#111827",
             "strokeWidth": 2
           }
         ]
