@@ -1,0 +1,265 @@
+{
+  "name": "us-job-openings",
+  "title": "US Job Openings, Hires, Quits and Layoffs, Monthly since 2000 (JOLTS)",
+  "description": "US employers posted a record 12.3 million job openings in March 2022, about two for every unemployed person; by October 2026 they were down to 7.7 million (preliminary), a little above the 2019 average of 7.2 million, while the hires rate has stayed at 3.1% to 3.5% since 2025, the slowest hiring since the early 2010s. Monthly job openings, hires, quits, layoffs and separations since December 2000, as levels and rates, for the whole US economy and 27 industries, from the Bureau of Labor Statistics' Job Openings and Labor Turnover Survey (JOLTS).",
+  "status": "monitored",
+  "version": "2026.12.0",
+  "keywords": [
+    "US job openings",
+    "JOLTS data",
+    "job openings by month",
+    "quits rate",
+    "hires rate",
+    "layoffs and discharges",
+    "unemployed per job opening",
+    "Great Resignation quits",
+    "labor market turnover",
+    "job openings by industry",
+    "BLS JOLTS",
+    "US labour market"
+  ],
+  "licenses": [
+    {
+      "name": "other-pd",
+      "title": "US Government work, public domain; BLS asks for citation (Source: U.S. Bureau of Labor Statistics).",
+      "path": "https://www.bls.gov/opub/copyright-information.htm"
+    }
+  ],
+  "sources": [
+    {
+      "title": "U.S. Bureau of Labor Statistics, Job Openings and Labor Turnover Survey (JOLTS) database files",
+      "path": "https://download.bls.gov/pub/time.series/jt/"
+    },
+    {
+      "title": "BLS, JOLTS home page and definitions",
+      "path": "https://www.bls.gov/jlt/"
+    }
+  ],
+  "upkeep": {
+    "mode": "living",
+    "refresh": "monthly",
+    "workflow": ".github/workflows/update.yml",
+    "maxLagDays": 75,
+    "gate": {
+      "resources": {
+        "monthly": {
+          "key": [
+            "date"
+          ],
+          "maxKeyLoss": 0,
+          "minRows": 311
+        },
+        "by-industry": {
+          "key": [
+            "date",
+            "industry_code"
+          ],
+          "maxKeyLoss": 0,
+          "minRows": 8300
+        }
+      }
+    }
+  },
+  "resources": [
+    {
+      "path": "data/us-job-openings-monthly.csv",
+      "name": "monthly",
+      "title": "US total nonfarm: job openings, hires, quits, layoffs and separations, one row per month",
+      "mediatype": "text/csv",
+      "encoding": "utf-8",
+      "schema": {
+        "fields": [
+          {
+            "name": "date",
+            "type": "date",
+            "description": "First day of the month."
+          },
+          {
+            "name": "job_openings_thousands",
+            "type": "number",
+            "description": "Job openings, thousands, seasonally adjusted. Openings on the last business day of the month."
+          },
+          {
+            "name": "job_openings_rate",
+            "type": "number",
+            "description": "Job openings rate, per cent (openings divided by employment plus openings)."
+          },
+          {
+            "name": "hires_thousands",
+            "type": "number",
+            "description": "Hires, thousands, seasonally adjusted. During the month."
+          },
+          {
+            "name": "hires_rate",
+            "type": "number",
+            "description": "Hires rate, per cent of employment."
+          },
+          {
+            "name": "quits_thousands",
+            "type": "number",
+            "description": "Quits (people leaving voluntarily), thousands, seasonally adjusted. During the month."
+          },
+          {
+            "name": "quits_rate",
+            "type": "number",
+            "description": "Quits (people leaving voluntarily) rate, per cent of employment."
+          },
+          {
+            "name": "layoffs_thousands",
+            "type": "number",
+            "description": "Layoffs and discharges, thousands, seasonally adjusted. During the month."
+          },
+          {
+            "name": "layoffs_rate",
+            "type": "number",
+            "description": "Layoffs and discharges rate, per cent of employment."
+          },
+          {
+            "name": "separations_thousands",
+            "type": "number",
+            "description": "Total separations (quits, layoffs and other separations), thousands, seasonally adjusted. During the month."
+          },
+          {
+            "name": "separations_rate",
+            "type": "number",
+            "description": "Total separations (quits, layoffs and other separations) rate, per cent of employment."
+          },
+          {
+            "name": "unemployed_per_opening",
+            "type": "number",
+            "description": "Unemployed people (from the household survey, CPS) per job opening (from JOLTS) (blank for October 2025, when the unemployment survey was not run during the federal shutdown)."
+          },
+          {
+            "name": "preliminary",
+            "type": "boolean",
+            "description": "True for the latest month, which BLS revises the next month."
+          }
+        ],
+        "primaryKey": [
+          "date"
+        ]
+      }
+    },
+    {
+      "path": "data/us-job-openings-by-industry.csv",
+      "name": "by-industry",
+      "title": "US job openings, hires, quits, layoffs and separations by industry, one row per industry per month",
+      "mediatype": "text/csv",
+      "encoding": "utf-8",
+      "schema": {
+        "fields": [
+          {
+            "name": "date",
+            "type": "date",
+            "description": "First day of the month."
+          },
+          {
+            "name": "industry_code",
+            "type": "string",
+            "description": "JOLTS industry code (NAICS-based), e.g. 720000 for accommodation and food services."
+          },
+          {
+            "name": "industry",
+            "type": "string",
+            "description": "Industry name. Groups overlap: Total private contains Manufacturing, which contains Durable goods manufacturing, and so on."
+          },
+          {
+            "name": "job_openings_thousands",
+            "type": "number",
+            "description": "Job openings, thousands, seasonally adjusted. Openings on the last business day of the month."
+          },
+          {
+            "name": "job_openings_rate",
+            "type": "number",
+            "description": "Job openings rate, per cent (openings divided by employment plus openings)."
+          },
+          {
+            "name": "hires_thousands",
+            "type": "number",
+            "description": "Hires, thousands, seasonally adjusted. During the month."
+          },
+          {
+            "name": "hires_rate",
+            "type": "number",
+            "description": "Hires rate, per cent of employment."
+          },
+          {
+            "name": "quits_thousands",
+            "type": "number",
+            "description": "Quits (people leaving voluntarily), thousands, seasonally adjusted. During the month."
+          },
+          {
+            "name": "quits_rate",
+            "type": "number",
+            "description": "Quits (people leaving voluntarily) rate, per cent of employment."
+          },
+          {
+            "name": "layoffs_thousands",
+            "type": "number",
+            "description": "Layoffs and discharges, thousands, seasonally adjusted. During the month."
+          },
+          {
+            "name": "layoffs_rate",
+            "type": "number",
+            "description": "Layoffs and discharges rate, per cent of employment."
+          },
+          {
+            "name": "separations_thousands",
+            "type": "number",
+            "description": "Total separations (quits, layoffs and other separations), thousands, seasonally adjusted. During the month."
+          },
+          {
+            "name": "separations_rate",
+            "type": "number",
+            "description": "Total separations (quits, layoffs and other separations) rate, per cent of employment."
+          },
+          {
+            "name": "preliminary",
+            "type": "boolean",
+            "description": "True for the latest month, which BLS revises the next month."
+          }
+        ],
+        "primaryKey": [
+          "date",
+          "industry_code"
+        ]
+      }
+    }
+  ],
+  "views": [
+    {
+      "name": "job-openings",
+      "title": "US job openings peaked at 12.3 million in 2022 and are back near their 2019 level",
+      "description": "Job openings in the US on the last business day of each month, in thousands, seasonally adjusted, December 2000 to October 2026 (latest month preliminary).",
+      "resourceName": "monthly",
+      "specType": "plot",
+      "spec": {
+        "height": 340,
+        "marginLeft": 45,
+        "dateFields": [
+          "date"
+        ],
+        "x": {
+          "label": "Month"
+        },
+        "y": {
+          "grid": true,
+          "label": "Job openings (thousands)",
+          "domain": [
+            0,
+            13000
+          ]
+        },
+        "marks": [
+          {
+            "type": "line",
+            "x": "date",
+            "y": "job_openings_thousands",
+            "stroke": "#1d4ed8",
+            "strokeWidth": 2
+          }
+        ]
+      }
+    }
+  ]
+}

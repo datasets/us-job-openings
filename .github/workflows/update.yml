@@ -1,0 +1,44 @@
+# Re-downloads the BLS JOLTS database files and rebuilds data/*.csv.
+# BLS publishes JOLTS early each month (for the month two months earlier), so this runs on the 12th (07:37 UTC).
+# The fetch fails loudly on an HTTP error (download.bls.gov needs the contact User-Agent in scripts/fetch.sh); the data
+# gate (datasets/datapressr) blocks a shrunk or broken file. When the data changed it commits to main and opens an
+# issue for an agent to update the quoted figures.
+name: update
+on:
+  schedule:
+    - cron: "37 7 12 * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+  issues: write
+concurrency:
+  group: update
+  cancel-in-progress: false
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Fetch the BLS JOLTS files
+        run: ./scripts/fetch.sh
+      - name: Build CSVs
+        run: python3 scripts/build.py
+      - uses: datasets/datapressr/.github/actions/data-gate@main
+      - name: Commit to main when the data changed; flag the quoted figures for an agent
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if git diff --quiet -- data/; then
+            echo "Data unchanged; nothing to do"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/ archive/
+          git commit -m "Rebuild from new BLS JOLTS data"
+          git push origin HEAD:main
+          git diff --stat HEAD~1 -- data/ > /tmp/stat.txt
+          gh issue create --title "us-job-openings refreshed on $(date -u +%F): update the quoted figures" --body "BLS published a new JOLTS month; the data gate passed and it is on main. For an agent (no human review needed): update README.md (lede and What stands out: latest openings, hires and layoffs rates, quits rate, unemployed per opening) and the datapackage.json description and view description (date range), and fact-check each changed number against data/. Diff: $(cat /tmp/stat.txt)"
